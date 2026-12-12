@@ -8,3 +8,5 @@ Tokenbench serves open-weight language models behind a bounded FastAPI gateway a
 2. Implement FIFO slot and token reservations, queue deadlines, per-request KV caching and seeded sampling in PyTorch, and a streaming vLLM token-ID adapter.
 3. Add streaming generation, readiness, optional bearer authentication, disconnect cleanup, bounded deadlines and Prometheus metrics for outcomes, latency, queue depth, reservations and process memory.
 4. Add fixed-length seeded workloads, excluded warmups, sustained workers and burst waves. Retain raw arrivals, unresolved token intervals, memory samples, latency percentiles, throughput and SLO-qualified goodput.
+5. Add protocol and failure-path tests, a non-root offline Docker runtime, a pinned GPU Compose profile, three Prometheus alerts and eight provisioned Grafana panels.
+6. Deploy the stack on ephemeral GitHub runners, test the dashboard against live scrapes, gate releases on real generation, publish the GHCR digest and wheel, and provide an on-demand inference and benchmark workflow.

@@ -1,0 +1,67 @@
+name: Hosted inference and benchmark
+on:
+  workflow_dispatch:
+    inputs:
+      release:
+        description: Release to deploy
+        default: v1.0.0
+        required: true
+      prompt:
+        description: Inference prompt (visible in the workflow dispatch inputs)
+        default: "The main benefit of caching is"
+        required: true
+permissions:
+  packages: read
+  contents: read
+jobs:
+  serve:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: ${{ inputs.release }}
+      - uses: docker/login-action@c94ce9fb468520275223c153574b00df6fe4bcc9
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - name: Deploy pinned release and check monitoring
+        env:
+          RELEASE: ${{ inputs.release }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          [[ "$RELEASE" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          mkdir results
+          gh release download "$RELEASE" -p image.txt -D results
+          image=$(cat results/image.txt)
+          [[ "${image%@*}" == "ghcr.io/$GITHUB_REPOSITORY" && "${image##*@}" =~ ^sha256:[a-f0-9]{64}$ ]]
+          export TOKENBENCH_IMAGE="$image"
+          echo "TOKENBENCH_IMAGE=$image" >> "$GITHUB_ENV"
+          docker compose up -d --no-build
+          python ops/verify_stack.py
+      - name: Run inference and load profiles
+        env:
+          PROMPT: ${{ inputs.prompt }}
+        run: |
+          docker compose exec -T api python -m tokenbench.client --prompt "$PROMPT" > results/completion.json
+          docker compose exec -T api tokenbench-bench --out /tmp/benchmark --requests 12 --output-tokens 12 --concurrency 1 2 --lengths 16 128
+      - name: Capture measurements and runtime
+        if: always()
+        run: |
+          docker compose cp api:/tmp/benchmark results/benchmark
+          curl --fail -s http://127.0.0.1:8000/metrics > results/prometheus.txt
+          curl --fail -s http://127.0.0.1:3000/api/dashboards/uid/tokenbench-serving > results/dashboard.json
+          lscpu > results/cpu.txt
+          docker compose exec -T api pip freeze > results/packages.txt
+      - if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: hosted-inference-${{ github.run_id }}-${{ github.run_attempt }}
+          path: results/
+          retention-days: 30
+          if-no-files-found: error
+      - if: failure()
+        run: docker compose logs --tail=100
+      - if: always()
+        run: docker compose down -v

@@ -9,6 +9,7 @@ class Busy(Exception):
 
 class Gate:
     """FIFO reservation of request slots and worst-case sequence tokens."""
+
     def __init__(self, settings):
         self.settings = settings
         self.condition = asyncio.Condition()
@@ -30,7 +31,9 @@ class Gate:
                 self.queue.append(ticket)
                 try:
                     async with asyncio.timeout(self.settings.queue_seconds):
-                        await self.condition.wait_for(lambda: self.queue[0] is ticket and self.fits(size))
+                        await self.condition.wait_for(
+                            lambda: self.queue[0] is ticket and self.fits(size)
+                        )
                 except TimeoutError as exc:
                     raise Busy("queue_timeout") from exc
                 finally:

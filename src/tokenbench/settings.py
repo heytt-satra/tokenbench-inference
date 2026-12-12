@@ -20,8 +20,12 @@ class Settings:
     @classmethod
     def load(cls):
         defaults = cls()
-        return cls(**{name: type(value)(os.getenv("TB_"+name.upper(), value))
-                      for name, value in vars(defaults).items()})
+        return cls(
+            **{
+                name: type(value)(os.getenv("TB_" + name.upper(), value))
+                for name, value in vars(defaults).items()
+            }
+        )
 
     def __post_init__(self):
         if self.backend not in {"hf", "vllm"} or not 1 <= self.context <= 8192:

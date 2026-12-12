@@ -1,0 +1,10 @@
+*
+!requirements-linux.txt
+!src/
+!src/**
+!pyproject.toml
+!tests/
+!tests/**
+**/__pycache__/
+!MODEL-LICENSE.txt
+!MODEL-NOTICE.md

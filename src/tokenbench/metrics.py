@@ -7,14 +7,30 @@ class Metrics:
     def __init__(self, gate, rss):
         self.registry = registry = CollectorRegistry()
         self.requests = Counter("tb_requests", "Terminal outcomes", ["outcome"], registry=registry)
-        self.tokens = Counter("tb_generated_tokens", "Generated tokens delivered to response code", registry=registry)
-        self.first = Histogram("tb_ttft_seconds", "Handler entry through first engine token",
-                               buckets=BUCKETS, registry=registry)
-        self.gap = Histogram("tb_itl_seconds", "Intervals between consecutive singleton engine chunks",
-                             buckets=BUCKETS, registry=registry)
-        self.wait = Histogram("tb_queue_seconds", "Time to successful admission", buckets=BUCKETS, registry=registry)
-        self.elapsed = Histogram("tb_request_seconds", "Admitted request duration including queue and send",
-                                  buckets=BUCKETS, registry=registry)
+        self.tokens = Counter(
+            "tb_generated_tokens", "Generated tokens delivered to response code", registry=registry
+        )
+        self.first = Histogram(
+            "tb_ttft_seconds",
+            "Handler entry through first engine token",
+            buckets=BUCKETS,
+            registry=registry,
+        )
+        self.gap = Histogram(
+            "tb_itl_seconds",
+            "Intervals between consecutive singleton engine chunks",
+            buckets=BUCKETS,
+            registry=registry,
+        )
+        self.wait = Histogram(
+            "tb_queue_seconds", "Time to successful admission", buckets=BUCKETS, registry=registry
+        )
+        self.elapsed = Histogram(
+            "tb_request_seconds",
+            "Admitted request duration including queue and send",
+            buckets=BUCKETS,
+            registry=registry,
+        )
         for name, desc, function in [
             ("tb_active", "Admitted requests", lambda: gate.active),
             ("tb_waiting", "Requests waiting for admission", lambda: len(gate.queue)),

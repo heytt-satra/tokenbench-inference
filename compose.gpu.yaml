@@ -1,0 +1,28 @@
+services:
+  weights:
+    image: ${TOKENBENCH_IMAGE:-tokenbench:local}
+    user: "0:0"
+    command: ["cp","-a","/opt/model/.","/shared/"]
+    volumes: ["weights:/shared"]
+  vllm:
+    image: vllm/vllm-openai:v0.13.0@sha256:d623253f2ba246378421c9642e20885e65257f38418ff26d48c81aea1702521b
+    gpus: all
+    shm_size: 1gb
+    depends_on:
+      weights:
+        condition: service_completed_successfully
+    environment:
+      VLLM_NO_USAGE_STATS: "1"
+      HF_HUB_OFFLINE: "1"
+    volumes: ["weights:/model:ro"]
+    command: ["--model","/model","--host","0.0.0.0","--port","8001","--served-model-name","HuggingFaceTB/SmolLM2-135M-Instruct@12fd25f77366fa6b3b4b768ec3050bf629380bac","--max-model-len","512","--max-num-seqs","4","--max-num-batched-tokens","512","--dtype","half","--gpu-memory-utilization","0.55","--enforce-eager","--no-enable-prefix-caching","--generation-config","vllm"]
+  api:
+    environment:
+      TB_BACKEND: vllm
+      TB_UPSTREAM: http://vllm:8001
+      TB_SLOTS: "4"
+    depends_on:
+      vllm:
+        condition: service_started
+volumes:
+  weights:

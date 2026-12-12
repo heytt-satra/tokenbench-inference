@@ -29,9 +29,11 @@ def fetch(folder):
         with tempfile.NamedTemporaryFile(dir=folder, delete=False) as tmp:
             temp = Path(tmp.name)
         try:
-            with urlopen(f"https://huggingface.co/{MODEL}/resolve/{REVISION}/{name}", timeout=120) as response:
+            with urlopen(
+                f"https://huggingface.co/{MODEL}/resolve/{REVISION}/{name}", timeout=120
+            ) as response:
                 with temp.open("wb") as output:
-                    while chunk := response.read(1024*1024):
+                    while chunk := response.read(1024 * 1024):
                         output.write(chunk)
             with temp.open("rb") as source:
                 if hashlib.file_digest(source, "sha256").hexdigest() != expected:

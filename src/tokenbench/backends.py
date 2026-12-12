@@ -51,7 +51,7 @@ class HuggingFace:
         for index in range(request.max_tokens):
             token, past = await anyio.to_thread.run_sync(step)
             stop = token == self.eos and not request.ignore_eos
-            reason = "stop" if stop else ("length" if index+1 == request.max_tokens else None)
+            reason = "stop" if stop else ("length" if index + 1 == request.max_tokens else None)
             yield Chunk([token], reason)
             if reason:
                 return
@@ -60,9 +60,12 @@ class HuggingFace:
 
 class Vllm:
     """Forward token IDs to an independently scheduled vLLM engine."""
+
     def __init__(self, settings, tokenizer):
-        self.client = httpx.AsyncClient(base_url=settings.upstream, timeout=httpx.Timeout(settings.deadline))
-        self.alias = MODEL+"@"+REVISION
+        self.client = httpx.AsyncClient(
+            base_url=settings.upstream, timeout=httpx.Timeout(settings.deadline)
+        )
+        self.alias = MODEL + "@" + REVISION
 
     async def ready(self):
         try:
@@ -76,9 +79,17 @@ class Vllm:
         await self.client.aclose()
 
     async def stream(self, ids, request):
-        body = dict(model=self.alias, prompt=ids, stream=True, return_token_ids=True,
-                    max_tokens=request.max_tokens, temperature=request.temperature, top_p=request.top_p,
-                    seed=request.seed, ignore_eos=request.ignore_eos)
+        body = dict(
+            model=self.alias,
+            prompt=ids,
+            stream=True,
+            return_token_ids=True,
+            max_tokens=request.max_tokens,
+            temperature=request.temperature,
+            top_p=request.top_p,
+            seed=request.seed,
+            ignore_eos=request.ignore_eos,
+        )
         async with self.client.stream("POST", "/v1/completions", json=body) as response:
             response.raise_for_status()
             async for line in response.aiter_lines():

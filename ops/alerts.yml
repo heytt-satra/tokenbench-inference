@@ -1,0 +1,18 @@
+groups:
+  - name: serving
+    rules:
+      - alert: TokenbenchDown
+        expr: up{job="tokenbench"} == 0
+        for: 30s
+        annotations:
+          summary: Gateway scrape has failed for 30 seconds
+      - alert: TokenbenchOverloaded
+        expr: sum(rate(tb_requests_total{outcome=~"queue_full|queue_timeout"}[2m])) > 0
+        for: 30s
+        annotations:
+          summary: Requests are being shed at admission
+      - alert: TokenbenchSlowFirstToken
+        expr: histogram_quantile(0.95, sum by (le) (rate(tb_ttft_seconds_bucket[5m]))) > 2
+        for: 2m
+        annotations:
+          summary: Server p95 first-token latency exceeds two seconds

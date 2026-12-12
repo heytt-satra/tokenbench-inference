@@ -1,0 +1,1 @@
+The reference container includes HuggingFaceTB/SmolLM2-135M-Instruct, released by the Hugging Face team under Apache License 2.0. The model is included unmodified at the revision recorded in the package's model-lock.json. [Model card](https://huggingface.co/HuggingFaceTB/SmolLM2-135M-Instruct) · [Model license](MODEL-LICENSE.txt)
