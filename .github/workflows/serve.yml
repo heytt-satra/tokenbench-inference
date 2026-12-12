@@ -50,6 +50,7 @@ jobs:
         if: always()
         run: |
           docker compose cp api:/tmp/benchmark results/benchmark
+          python ops/verify_benchmark.py results/benchmark
           curl --fail -s http://127.0.0.1:8000/metrics > results/prometheus.txt
           curl --fail -s http://127.0.0.1:3000/api/dashboards/uid/tokenbench-serving > results/dashboard.json
           lscpu > results/cpu.txt

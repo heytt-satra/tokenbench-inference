@@ -13,6 +13,10 @@ jobs:
     timeout-minutes: 35
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+      - name: Verify recorded benchmarks
+        run: |
+          python ops/verify_benchmark.py evidence/rtx4050
+          python ops/verify_benchmark.py evidence/windows-cpu
       - uses: docker/setup-buildx-action@8d2750c68a42422c14e847fe6c8ac0403b4cbd6f
       - name: Build offline inference image and run regression tests
         uses: docker/build-push-action@10e90e3645eae34f1e60eeb005ba3a3d33f178e8

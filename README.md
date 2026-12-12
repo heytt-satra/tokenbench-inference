@@ -11,3 +11,4 @@ Tokenbench serves open-weight language models behind a bounded FastAPI gateway a
 5. Add protocol and failure-path tests, a non-root offline Docker runtime, a pinned GPU Compose profile, three Prometheus alerts and eight provisioned Grafana panels.
 6. Deploy the stack on ephemeral GitHub runners, test the dashboard against live scrapes, gate releases on real generation, publish the GHCR digest and wheel, and provide an on-demand inference and benchmark workflow.
 7. Run the real CUDA backend on an RTX 4050 across eight cells, retain all 96 requests and sampled device memory, and record the separate CPU overload run. Confirm client disconnect cleanup on both live engines and provision vLLM scheduler, preemption and KV-cache telemetry.
+8. Preserve captured bytes across Git checkouts and verify artifact hashes, request identities by index, token totals, failure counts and reported throughput before publishing benchmarks.
