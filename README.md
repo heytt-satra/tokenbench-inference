@@ -1,0 +1,7 @@
+# Tokenbench
+
+Tokenbench serves open-weight language models behind a bounded FastAPI gateway and measures latency from a streaming client's point of view. The reference model is HuggingFaceTB/SmolLM2-135M-Instruct.
+
+## Build journal
+
+1. Create the private repository and define the model, dependency and release contracts. Pin the reference snapshot and verify every inference asset before loading it.
