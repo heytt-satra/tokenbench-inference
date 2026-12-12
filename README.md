@@ -5,3 +5,4 @@ Tokenbench serves open-weight language models behind a bounded FastAPI gateway a
 ## Build journal
 
 1. Create the private repository and define the model, dependency and release contracts. Pin the reference snapshot and verify every inference asset before loading it.
+2. Implement FIFO slot and token reservations, queue deadlines, per-request KV caching and seeded sampling in PyTorch, and a streaming vLLM token-ID adapter.
