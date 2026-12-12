@@ -1,4 +1,10 @@
 services:
+  prometheus:
+    volumes:
+      - ./ops/prometheus-gpu.yml:/etc/prometheus/prometheus.yml:ro
+  grafana:
+    volumes:
+      - ./ops/grafana/gpu-dashboards/engine.json:/var/lib/grafana/dashboards/engine.json:ro
   weights:
     image: ${TOKENBENCH_IMAGE:-tokenbench:local}
     user: "0:0"

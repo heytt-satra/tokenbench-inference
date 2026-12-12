@@ -40,7 +40,7 @@ services:
       GF_ANALYTICS_REPORTING_ENABLED: "false"
     volumes:
       - ./ops/grafana/provisioning:/etc/grafana/provisioning:ro
-      - ./ops/grafana/dashboards:/var/lib/grafana/dashboards:ro
+      - ./ops/grafana/dashboards/serving.json:/var/lib/grafana/dashboards/serving.json:ro
       - grafdata:/var/lib/grafana
     ports: ["127.0.0.1:3000:3000"]
 volumes:

@@ -1,0 +1,48 @@
+{
+  "utc": "2026-12-12T11:41:14.703173+00:00",
+  "server": {
+    "backend": "hf",
+    "model": "HuggingFaceTB/SmolLM2-135M-Instruct",
+    "revision": "12fd25f77366fa6b3b4b768ec3050bf629380bac",
+    "context": 512,
+    "slots": 2,
+    "token_budget": 1024,
+    "max_waiting": 8,
+    "queue_seconds": 5.0,
+    "deadline": 60.0,
+    "cpu_threads": 2,
+    "rss_bytes": 915517440,
+    "active": 0,
+    "waiting": 0
+  },
+  "client_platform": "Windows-11-10.0.26300-SP0",
+  "python": "3.13.3",
+  "settings": {
+    "lengths": [
+      16,
+      128
+    ],
+    "concurrency": [
+      1,
+      4
+    ],
+    "profiles": [
+      "sustained",
+      "burst"
+    ],
+    "output_tokens": 8,
+    "requests": 4,
+    "warmups": 1,
+    "burst_gap": 0.25,
+    "timeout": 90,
+    "ttft_slo": 2,
+    "e2e_slo": 10,
+    "seed": 17,
+    "gpu_index": null
+  },
+  "artifacts": {
+    "memory.jsonl": "cb0a8a66b5506e402131130a731b6dbaf058097f98c0ab010c187aa983008b9e",
+    "requests.jsonl": "bbb4c463dd1412df6486dc296d12681cada9812aae8a87d3cd34aa038d17e547",
+    "summary.csv": "c3499d520105b25481c1e5fc306d0d03fbfceb3c687a3b6bfa9e417fe6f8e764"
+  }
+}

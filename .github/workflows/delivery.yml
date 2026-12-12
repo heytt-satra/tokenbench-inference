@@ -34,6 +34,7 @@ jobs:
           docker compose up -d --no-build
           python ops/verify_stack.py
           docker compose exec -T api python -m tokenbench.client --prompt "Hello, my name is" --max-tokens 4
+          docker compose exec -T api python - < ops/check_disconnect.py
           docker compose exec -T api tokenbench-bench --out /tmp/smoke --requests 2 --concurrency 1 2 --lengths 8 --output-tokens 3
       - if: failure()
         run: docker compose logs --tail=100
