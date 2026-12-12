@@ -7,3 +7,4 @@ Tokenbench serves open-weight language models behind a bounded FastAPI gateway a
 1. Create the private repository and define the model, dependency and release contracts. Pin the reference snapshot and verify every inference asset before loading it.
 2. Implement FIFO slot and token reservations, queue deadlines, per-request KV caching and seeded sampling in PyTorch, and a streaming vLLM token-ID adapter.
 3. Add streaming generation, readiness, optional bearer authentication, disconnect cleanup, bounded deadlines and Prometheus metrics for outcomes, latency, queue depth, reservations and process memory.
+4. Add fixed-length seeded workloads, excluded warmups, sustained workers and burst waves. Retain raw arrivals, unresolved token intervals, memory samples, latency percentiles, throughput and SLO-qualified goodput.
