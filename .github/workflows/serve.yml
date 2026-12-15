@@ -39,6 +39,7 @@ jobs:
           export TOKENBENCH_IMAGE="$image"
           echo "TOKENBENCH_IMAGE=$image" >> "$GITHUB_ENV"
           docker compose up -d --no-build
+          test "$(docker inspect -f '{{.Image}}' "$(docker compose ps -q api)")" = "$(docker image inspect -f '{{.Id}}' "$image")"
           python ops/verify_stack.py
       - name: Run inference and load profiles
         env:
@@ -49,7 +50,12 @@ jobs:
       - name: Capture measurements and runtime
         if: always()
         run: |
-          docker compose cp api:/tmp/benchmark results/benchmark
+          # Read the live tmpfs from inside the container. Docker's archive
+          # endpoint can see only the underlying empty mount point.
+          mkdir -p results/benchmark
+          for file in manifest.json summary.csv requests.jsonl memory.jsonl; do
+            docker compose exec -T api cat "/tmp/benchmark/$file" > "results/benchmark/$file"
+          done
           python ops/verify_benchmark.py results/benchmark
           curl --fail -s http://127.0.0.1:8000/metrics > results/prometheus.txt
           curl --fail -s http://127.0.0.1:3000/api/dashboards/uid/tokenbench-serving > results/dashboard.json
