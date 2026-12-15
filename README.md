@@ -2,6 +2,39 @@
 
 Tokenbench serves open-weight language models behind a bounded FastAPI gateway and measures latency from a streaming client's point of view. The reference model is HuggingFaceTB/SmolLM2-135M-Instruct.
 
+**[Release v1.0.0](https://github.com/heytt-satra/tokenbench-inference/releases/tag/v1.0.0)** · [Release build](https://github.com/heytt-satra/tokenbench-inference/actions/runs/49456527512) · [Python wheel](https://github.com/heytt-satra/tokenbench-inference/releases/download/v1.0.0/tokenbench_inference-1.0.0-py3-none-any.whl) · [Container digest](https://github.com/heytt-satra/tokenbench-inference/releases/download/v1.0.0/image.txt) · [Wheel and digest checksums](https://github.com/heytt-satra/tokenbench-inference/releases/download/v1.0.0/SHA256SUMS)
+
+## Verified v1.0.0 hosted benchmark
+
+On December 15, 2026, the released CPU image completed **96 of 96 measured requests** and generated **1,152 output tokens**. For sustained 16-token prompts, raising concurrency from one to two increased throughput from 13.73 to 20.24 tokens/s. For 128-token prompts, the same change raised throughput by 16% and increased p95 time to first token from 599 ms to 1,041 ms. [Hosted run](https://github.com/heytt-satra/tokenbench-inference/actions/runs/49457850776) · [Download the verified results ZIP](https://github.com/heytt-satra/tokenbench-inference/releases/download/v1.0.0/Tokenbench-v1.0.0-hosted-cpu.zip)
+
+The GitHub-hosted Ubuntu 24.04 runner exposed two AMD EPYC 7763 vCPUs. The client and FastAPI service ran in the same container with two PyTorch CPU threads, two request slots, PyTorch 2.8.0+cpu and Transformers 4.56.2. Each row covers 12 requests with 12 output tokens per request. Burst throughput includes the 250 ms pause between waves. With only 12 requests per row, the tail measurements describe this run and can vary on another runner.
+
+| Traffic | Prompt tokens | Concurrency | Output tok/s | p95 TTFT (ms) | p95 ITL (ms) | p95 end-to-end (ms) | Peak RSS (MiB) |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Sustained | 16 | 1 | 13.73 | 349.4 | 110.7 | 1,159.5 | 880.2 |
+| Sustained | 16 | 2 | 20.24 | 313.6 | 101.5 | 1,324.0 | 897.6 |
+| Sustained | 128 | 1 | 10.43 | 598.9 | 63.8 | 1,251.4 | 934.8 |
+| Sustained | 128 | 2 | 12.10 | 1,040.7 | 122.5 | 2,190.9 | 1,007.1 |
+| Burst | 16 | 1 | 12.75 | 177.2 | 60.1 | 804.6 | 880.2 |
+| Burst | 16 | 2 | 17.19 | 411.6 | 86.7 | 1,271.0 | 897.8 |
+| Burst | 128 | 1 | 8.70 | 619.7 | 63.5 | 1,222.1 | 983.0 |
+| Burst | 128 | 2 | 10.91 | 1,164.8 | 108.0 | 2,136.7 | 1,059.3 |
+
+The workflow checked the live container against the released digest. Independent checks of the downloaded archive reproduced the reported percentiles from client timestamps, throughput from token totals and elapsed time, and peak RSS from memory samples. All 1,056 inter-token intervals were observable. Prometheus counted 99 successful requests and 1,208 generated tokens including two warmups and the separate 32-token completion. The service finished with zero active requests and zero reserved tokens.
+
+**Image** `ghcr.io/heytt-satra/tokenbench-inference@sha256:b35cc63981e52c306d4c5ad855f47555a327230a5b47c0171a4784208436d493`
+
+**Results ZIP SHA-256** `73f943173942d1df4e06933e4d1f89b7801b2d76ae6eb99c6d16feed8c7d2710`
+
+To check the archived measurements from a signed-in checkout with GitHub CLI and Python 3.11+, use a fresh output directory.
+
+```sh
+gh release download v1.0.0 -p Tokenbench-v1.0.0-hosted-cpu.zip
+python -m zipfile -e Tokenbench-v1.0.0-hosted-cpu.zip runs/hosted-v1
+python ops/verify_benchmark.py runs/hosted-v1/benchmark
+```
+
 ## Build journal
 
 1. Create the private repository and define the model, dependency and release contracts. Pin the reference snapshot and verify every inference asset before loading it.
@@ -12,13 +45,16 @@ Tokenbench serves open-weight language models behind a bounded FastAPI gateway a
 6. Deploy the stack on ephemeral GitHub runners, test the dashboard against live scrapes, gate releases on real generation, publish the GHCR digest and wheel, and provide an on-demand inference and benchmark workflow.
 7. Run the real CUDA backend on an RTX 4050 across eight cells, retain all 96 requests and sampled device memory, and record the separate CPU overload run. Confirm client disconnect cleanup on both live engines and provision vLLM scheduler, preemption and KV-cache telemetry.
 8. Preserve captured bytes across Git checkouts and verify artifact hashes, request identities by index, token totals, failure counts and reported throughput before publishing benchmarks.
+9. Tag [the tested commit](https://github.com/heytt-satra/tokenbench-inference/commit/9bd72bf6094393c40d3beb550fc550a7ac08b735) as v1.0.0, publish the image and wheel, and check both release files against SHA256SUMS. The wheel's Python sources and model lock match the tagged checkout.
+10. The first hosted job completed generation but Docker could not copy the results from the temporary filesystem. [The workflow fix](https://github.com/heytt-satra/tokenbench-inference/commit/caf99653774b0cf2cb966ac50646414455e38d95) reads files inside the running container and checks its image ID against the release digest.
+11. Rerun the hosted job against the same v1.0.0 digest, verify all eight workload combinations, and attach the original Actions archive to the release. The downloaded release asset matched the Actions archive byte for byte.
 
 ## Run on GitHub
 
-Select **Actions → Hosted inference and benchmark → Run workflow**, choose a published tag, and enter a prompt. The workflow boots the API, Prometheus and Grafana on a GitHub-hosted Linux runner, executes the prompt and a CPU benchmark, saves the outputs and tears down the stack. Dispatch inputs are visible to people who can view the workflow. Each run publishes a completion, request traces, memory samples, summary table, metrics snapshot, dashboard definition, CPU inventory, installed package list and image digest. Artifacts are retained for 30 days.
+Open [Hosted inference and benchmark](https://github.com/heytt-satra/tokenbench-inference/actions/workflows/serve.yml) and select **Run workflow**. Use **main** for the workflow branch, set the release input to **v1.0.0** and enter a prompt. The workflow checks out the deployment configuration from the release tag and pulls the published image by digest. It starts the API, Prometheus and Grafana on a GitHub-hosted Linux runner, executes the prompt and a CPU benchmark, saves the outputs and tears down the stack. Dispatch inputs are visible to people who can view the workflow. Each run publishes a completion, request traces, memory samples, summary table, metrics snapshot, dashboard definition, CPU inventory, installed package list and image digest. Actions retains these artifacts for 30 days.
 
 ```sh
-gh workflow run serve.yml -f release=v1.0.0 -f prompt="Explain how a KV cache changes decoding."
+gh workflow run serve.yml --ref main -f release=v1.0.0 -f prompt="Explain how a KV cache changes decoding."
 gh run list --workflow serve.yml
 gh run download RUN_ID --dir runs/hosted
 ```
